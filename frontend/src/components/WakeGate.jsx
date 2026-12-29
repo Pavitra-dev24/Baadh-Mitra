@@ -71,7 +71,7 @@ export default function WakeGate({ name, healthUrl, children }) {
           ))}
         </ul>
         <p style={S.time}>Waited {clock(seconds)}</p>
-        {seconds >= 30 && (
+        {seconds >= 45 && (
           <button style={S.button} onClick={() => setReady(true)}>
             Open the app anyway
           </button>
