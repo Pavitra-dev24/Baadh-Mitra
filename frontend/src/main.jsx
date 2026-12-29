@@ -4,7 +4,7 @@ import App from './App.jsx'
 import WakeGate from "./components/WakeGate.jsx";
 import './index.css'
 
-const healthUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/health`;
+const healthUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/districts`;
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

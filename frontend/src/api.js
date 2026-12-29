@@ -1,16 +1,31 @@
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function request(path, options = {}) {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`${res.status} ${res.statusText}: ${body}`);
+  // Only retry reads, so a POST is never sent twice.
+  const retries = options.method ? 0 : 3;
+
+  for (let attempt = 0; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(`${BASE_URL}${path}`, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+    } catch (err) {
+      if (attempt >= retries) throw err;
+    }
+
+    if (res?.ok) return res.status === 204 ? null : res.json();
+
+    if (res && (res.status < 500 || attempt >= retries)) {
+      const body = await res.text().catch(() => "");
+      throw new Error(`${res.status} ${res.statusText}: ${body}`);
+    }
+
+    await sleep(2000 * 2 ** attempt); // 2s, 4s, 8s
   }
-  if (res.status === 204) return null;
-  return res.json();
 }
 
 export const api = {
